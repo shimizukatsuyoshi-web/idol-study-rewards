@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>JAPANESE IDOL STUDY · Backer Rewards</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff2d75;--ink:#2a1020;--mute:#7a6070;--line:#f1d3df;--soft:#fff4f8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ff8fb5,#ff2d75 60%,#d81b60)}
+main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{background:#fff;border-radius:24px;padding:26px 22px;max-width:420px;width:100%;box-shadow:0 14px 40px rgba(80,0,30,.25);text-align:center}
+.card img.logo{width:76px;height:76px;border-radius:18px}
+h1{font:700 24px/1.2 Fredoka,sans-serif;margin:12px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+input{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px;font:700 19px Fredoka,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:2px;outline:none}
+input:focus{border-color:var(--pink)}
+.btn{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:700 17px Fredoka,sans-serif;color:#fff;background:var(--pink);cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.msg{min-height:22px;margin-top:10px;font-weight:700;font-size:14px}
+.err{color:#d81b60}
+.ok{color:#1b8a4a}
+.pack{display:none;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:6px}
+.pack h2{font:700 18px Fredoka,sans-serif;margin:0 0 6px;color:var(--pink)}
+.pack ul{margin:0;padding-left:20px;font-size:14.5px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
+.help{margin-top:18px;text-align:left;font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+.help b{color:var(--ink)}
+.help p{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+ <img class="logo" src="icon-192.png" alt="">
+ <h1>Backer Rewards</h1>
+ <p class="sub">Thank you for backing JAPANESE IDOL STUDY!<br>Enter the backer code from your reward email.</p>
+ <form id="f">
+  <input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BACKER CODE" aria-label="Backer code">
+  <button class="btn" id="go" type="submit">Get my rewards</button>
+ </form>
+ <div class="msg" id="m" aria-live="polite"></div>
+ <div class="pack" id="p"><h2 id="pt"></h2><ul id="pl"></ul></div>
+ <div class="bar" id="bar"><i id="bi"></i></div>
+ <a class="btn" id="dl" style="display:none" download>Download the ZIP file</a>
+ <div class="help">
+  <p><b>What you get:</b> one ZIP file with folders for the calendar, the phone wallpapers and (for some rewards) the study manual.</p>
+  <p><b>Computer:</b> the file goes to your Downloads folder. Double-click it to open.</p>
+  <p><b>iPhone / iPad:</b> tap Download, then open the Files app &gt; Downloads and tap the ZIP to open it.</p>
+  <p><b>Android:</b> tap Download, then open the Files app &gt; Downloads and tap the ZIP to open it.</p>
+  <p>A computer is the easiest way to print the calendar. If you have any trouble, just reply to your reward email.</p>
+ </div>
+</div>
+</main>
+<script>
+const PACKS={
+ "57ace44978fe1da3676f740f":{p:1,t:"2027 Calendar",n:"JAPANESE_IDOL_STUDY_Rewards_5USD.zip",s:"7.9 MB",l:["2027 Calendar PDF (US Letter and A4)","12 phone wallpapers for iPhone and Android"]},
+ "2d88e3d43f6f07caf144bb05":{p:2,t:"Calendar + Study Manual 1–25",n:"JAPANESE_IDOL_STUDY_Rewards_10USD.zip",s:"14.2 MB",l:["2027 Calendar PDF (US Letter and A4)","12 phone wallpapers for iPhone and Android","Study Manual: Lessons 1–25 (PDF)"]},
+ "ffbe206a69b5d1ef3f57917f":{p:3,t:"Calendar + Full Study Manual",n:"JAPANESE_IDOL_STUDY_Rewards_30USD_50USD.zip",s:"21.8 MB",l:["2027 Calendar PDF (US Letter and A4)","12 phone wallpapers for iPhone and Android","Study Manual: all 55 lessons (PDF)"]},
+ "968c42b85972fe92d04dcd5e":{p:3,t:"Calendar + Full Study Manual",n:"JAPANESE_IDOL_STUDY_Rewards_30USD_50USD.zip",s:"21.8 MB",l:["2027 Calendar PDF (US Letter and A4)","12 phone wallpapers for iPhone and Android","Study Manual: all 55 lessons (PDF)"]}
+};
+const $=id=>document.getElementById(id),enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+let url=null;
+function say(t,cls){$("m").textContent=t;$("m").className="msg "+(cls||"")}
+async function fetchParts(id,n,est){
+ const parts=[];let got=0;
+ for(let i=0;i<n;i++){
+  const r=await fetch(id+"-"+i+".bin",{cache:"no-store"});if(!r.ok)return null;
+  if(r.body){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("bi").style.width=Math.min(99,got/est*100)+"%"}}
+  else{const v=new Uint8Array(await r.arrayBuffer());parts.push(v);got+=v.length}
+ }
+ const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
+$("f").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const code=$("c").value.trim().toUpperCase().replace(/\s+/g,"");
+ $("dl").style.display="none";$("p").style.display="none";$("bar").style.display="none";
+ if(!code){say("Please enter your backer code.","err");return}
+ if(!window.crypto||!crypto.subtle){say("Please open this page in Safari or Chrome.","err");return}
+ const id=hex(await crypto.subtle.digest("SHA-256",enc.encode("jis-rewards-2027:"+code))).slice(0,24);
+ const pk=PACKS[id];
+ if(!pk){say("That code is not right. Please check your reward email.","err");return}
+ $("go").disabled=true;
+ $("pt").textContent=pk.t;$("pl").innerHTML=pk.l.map(x=>"<li>"+x+"</li>").join("");$("p").style.display="block";
+ say("Getting your files ("+pk.s+")…");$("bar").style.display="block";$("bi").style.width="0";
+ try{
+  const buf=await fetchParts(id,pk.p,parseFloat(pk.s)*1048576);
+  if(!buf)throw new Error("fetch");
+  say("Unlocking your files…");
+  const salt=buf.slice(0,16),iv=buf.slice(16,28),data=buf.slice(28);
+  const base=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,data);
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(new Blob([plain],{type:"application/zip"}));
+  const a=$("dl");a.href=url;a.download=pk.n;a.textContent="Download the ZIP file ("+pk.s+")";a.style.display="block";
+  say("Your files are ready!","ok");$("bi").style.width="100%";
+ }catch(err){say("Sorry, the download did not work. Please check your internet and try again.","err")}
+ finally{$("go").disabled=false}
+});
+</script>
+</body>
+</html>
